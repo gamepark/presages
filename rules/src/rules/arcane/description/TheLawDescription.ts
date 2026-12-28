@@ -1,4 +1,5 @@
 import { MaterialMove } from '@gamepark/rules-api'
+import { uniqBy } from 'es-toolkit'
 import { ArcaneCard } from '../../../material/ArcaneCard'
 import { Memory } from '../../../Memory'
 import { PlayerId } from '../../../PlayerId'
@@ -7,7 +8,8 @@ import { ArcaneEffect } from '../ArcaneEffect'
 
 export class TheLawDescription extends ArcaneEffect {
   onPlaceTo(_cardId: ArcaneCard, target: PlayerId): MaterialMove[] {
-    if (this.table.length === this.game.players.length) return []
+    // Count the players who have played, not the cards: with The Betrayal, the card taken back is still on the table at this point
+    if (uniqBy(this.table, (item) => item.location.player).length === this.game.players.length) return []
     if (this.getActivePlayer() === target) return [this.startRule(RuleId.TheLaw)]
     return [this.startPlayerTurn(RuleId.TheLaw, target)]
   }

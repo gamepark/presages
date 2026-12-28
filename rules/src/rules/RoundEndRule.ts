@@ -19,6 +19,7 @@ export class RoundEndRule extends MaterialRulesPart {
     const winner = players[0]
     this.memorize(Memory.RoundWinner, winner)
     this.memorize(Memory.FirstPlayer, winner)
+    this.forget(Memory.ForcedFirstPlayer) // The Pride played in the last trick does not choose who starts the next round
     const cards = this.material(MaterialType.Help)
       .location(LocationType.Help)
       .player((p) => players.includes(p!))

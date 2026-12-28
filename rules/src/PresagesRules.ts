@@ -4,6 +4,9 @@ import {
   MaterialGame,
   MaterialItem,
   MaterialMove,
+  MaterialMoveRandomized,
+  MaterialMoveView,
+  PlayMoveContext,
   PositiveSequenceStrategy,
   SecretMaterialRules,
   TimeLimit
@@ -12,6 +15,7 @@ import { LocationType } from './material/LocationType'
 import { MaterialType } from './material/MaterialType'
 import { Memory } from './Memory'
 import { PlayerId } from './PlayerId'
+import { getKnowledgeView, updateKnowledge } from './bot/Knowledge'
 import { PresagesBot } from './PresagesBot'
 import { DealRule } from './rules/DealRule'
 import { TheAbsoluteRule } from './rules/immediate-effect/TheAbsoluteRule'
@@ -72,6 +76,21 @@ export class PresagesRules
       [LocationType.Deck]: hideItemId,
       [LocationType.Hand]: hideItemIdToOthersWhenNoZ
     }
+  }
+
+  play(move: MaterialMoveRandomized | MaterialMoveView, context?: PlayMoveContext): MaterialMove[] {
+    if (!context?.transient) updateKnowledge(this, move as MaterialMove)
+    return super.play(move, context)
+  }
+
+  /** The bots remember the cards seen during the round, but what a player knows alone is hidden to the others */
+  getView(player?: PlayerId): MaterialGame<PlayerId, MaterialType, LocationType> {
+    const view = super.getView(player)
+    const knowledge = getKnowledgeView(this.game, player)
+    const memory = { ...view.memory }
+    if (knowledge && Object.keys(knowledge).length) memory[Memory.Knowledge] = knowledge
+    else delete memory[Memory.Knowledge]
+    return { ...view, memory }
   }
 
   getAutomaticMoves(): MaterialMove[] {

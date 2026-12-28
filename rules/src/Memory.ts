@@ -11,5 +11,7 @@ export enum Memory {
   ShownCard,
   Winners,
   Bot,
-  Table
+  Table,
+  /** What each player knows about the cards hidden in the hands, see {@link Knowledge} */
+  Knowledge
 }

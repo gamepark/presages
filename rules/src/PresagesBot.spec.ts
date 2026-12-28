@@ -2,7 +2,7 @@ import { playAction } from '@gamepark/rules-api'
 import { isEqual } from 'es-toolkit'
 import { describe, expect, it } from 'vitest'
 import { Memory } from './Memory'
-import { PresagesBot } from './PresagesBot'
+import { defaultBotOptions, PresagesBot } from './PresagesBot'
 import { PresagesRules } from './PresagesRules'
 import { PresagesSetup } from './PresagesSetup'
 
@@ -13,7 +13,7 @@ describe('PresagesBot', () => {
     for (let moves = 0; !rules.isOver(); moves++) {
       expect(moves).toBeLessThan(1000)
       const player = rules.players.find((player) => rules.isTurnToPlay(player))!
-      const [move] = PresagesBot(rules.game, player, 50)
+      const [move] = PresagesBot(rules.game, player, { ...defaultBotOptions, samples: 8, budget: 20000 })
       expect(rules.getLegalMoves(player).some((legalMove) => isEqual(legalMove, move))).toBe(true)
       playAction(rules, move, player)
     }
